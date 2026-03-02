@@ -1,0 +1,84 @@
+{
+  "description": "Example pipeline output demonstrating self-healing behavior. Attempt 1 fails schema and grounding validation; attempt 2 self-heals and passes all checks.",
+  "topic": "CRISPR Gene Editing",
+  "attempts": [
+    {
+      "attemptNumber": 1,
+      "report": {
+        "topic": "CRISPR Gene Editing",
+        "summary": "CRISPR-Cas9 is a revolutionary gene editing technology derived from bacterial immune systems that enables precise, targeted modifications to DNA sequences across virtually all living organisms, fundamentally transforming molecular biology, medicine, agriculture, and biotechnology by providing researchers with an unprecedented tool for understanding and manipulating genetic code with remarkable efficiency and specificity compared to previous gene editing approaches like zinc finger nucleases and TALENs which were significantly more complex and expensive to design and deploy in laboratory settings worldwide.",
+        "keyFindings": [
+          { "finding": "CRISPR-Cas9 was adapted from a naturally occurring bacterial defense mechanism against viral infections", "sourceIndex": 0, "confidence": 0.95 },
+          { "finding": "The technology enables precise DNA editing at specific genomic locations guided by RNA sequences", "sourceIndex": 0, "confidence": 0.9 },
+          { "finding": "Clinical trials are underway for CRISPR-based treatments of sickle cell disease and beta-thalassemia", "sourceIndex": 1, "confidence": 0.85 },
+          { "finding": "Off-target effects remain a significant safety concern for therapeutic applications of CRISPR editing", "sourceIndex": 1, "confidence": 0.8 }
+        ],
+        "sources": [
+          { "title": "CRISPR", "url": "https://en.wikipedia.org/wiki/CRISPR_gene_editing_FAKE", "type": "wikipedia", "retrievedDate": "2026-03-02" },
+          { "title": "CRISPR Review Paper", "url": "http://arxiv.org/abs/2301.05000", "type": "arxiv", "retrievedDate": "2026-03-02" }
+        ],
+        "methodology": "Evidence gathered from Wikipedia REST API summaries and arXiv academic paper abstracts, cross-referenced for consistency and accuracy.",
+        "confidence": 0.88
+      },
+      "auditResult": {
+        "valid": false,
+        "schemaValid": false,
+        "groundingValid": false,
+        "consistencyValid": true,
+        "errors": [
+          {
+            "phase": "schema",
+            "path": "/summary",
+            "message": "must NOT have more than 500 characters",
+            "keyword": "maxLength"
+          },
+          {
+            "phase": "grounding",
+            "path": "/sources/0/url",
+            "message": "Source URL \"https://en.wikipedia.org/wiki/CRISPR_gene_editing_FAKE\" not found in fetched evidence"
+          }
+        ]
+      }
+    },
+    {
+      "attemptNumber": 2,
+      "report": {
+        "topic": "CRISPR Gene Editing",
+        "summary": "CRISPR-Cas9 is a gene editing technology adapted from bacterial immune systems that enables precise, targeted DNA modifications across living organisms, transforming molecular biology and medicine with unprecedented efficiency.",
+        "keyFindings": [
+          { "finding": "CRISPR-Cas9 was adapted from a naturally occurring bacterial defense mechanism against viral infections", "sourceIndex": 0, "confidence": 0.95 },
+          { "finding": "The technology enables precise DNA editing at specific genomic locations guided by RNA sequences", "sourceIndex": 0, "confidence": 0.9 },
+          { "finding": "Clinical trials are underway for CRISPR-based treatments of sickle cell disease and beta-thalassemia", "sourceIndex": 1, "confidence": 0.85 },
+          { "finding": "Off-target effects remain a significant safety concern for therapeutic applications of CRISPR editing", "sourceIndex": 1, "confidence": 0.8 }
+        ],
+        "sources": [
+          { "title": "CRISPR", "url": "https://en.wikipedia.org/wiki/CRISPR", "type": "wikipedia", "retrievedDate": "2026-03-02" },
+          { "title": "CRISPR Review Paper", "url": "http://arxiv.org/abs/2301.05000", "type": "arxiv", "retrievedDate": "2026-03-02" }
+        ],
+        "methodology": "Evidence gathered from Wikipedia REST API summaries and arXiv academic paper abstracts, cross-referenced for consistency and accuracy.",
+        "confidence": 0.88
+      },
+      "auditResult": {
+        "valid": true,
+        "schemaValid": true,
+        "groundingValid": true,
+        "consistencyValid": true,
+        "errors": []
+      },
+      "repairActions": [
+        {
+          "type": "grounding",
+          "description": "Fixed 1 grounding error(s) by replacing URLs with evidence URLs",
+          "paths": ["/sources/0/url"]
+        },
+        {
+          "type": "schema",
+          "description": "LLM repaired 1 schema error(s)",
+          "paths": ["/summary"]
+        }
+      ]
+    }
+  ],
+  "status": "completed",
+  "totalAttempts": 2
+}
