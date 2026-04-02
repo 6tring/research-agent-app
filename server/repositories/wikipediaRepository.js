@@ -1,4 +1,8 @@
 // Wikipedia REST API repository — fetches page summaries and search results.
+// NOTE: This is an external API client, not a database repository. It lives in
+// the repositories/ directory under a broadened interpretation where "repository"
+// abstracts any external data source. In strict layered architecture, this would
+// be a "gateway" or "adapter" instead.
 import { ExternalApiError } from '../errors/index.js';
 
 const BASE_URL = 'https://en.wikipedia.org/api/rest_v1';

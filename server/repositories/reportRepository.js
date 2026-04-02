@@ -1,6 +1,15 @@
 // Report repository — MongoDB CRUD for persisting research reports and audit trails.
+// This is the only true "repository" in the traditional sense: it interacts with
+// the database. The other files in this directory (arxiv, gemini, wikipedia) are
+// external API clients grouped here under a broadened interpretation of the
+// repository pattern, where "repository" means "any external data source" rather
+// than strictly "database access."
 import mongoose from 'mongoose';
 
+// Schemas are defined here (not in a separate models/ directory) because they
+// are implementation details of this repository — no other file needs access
+// to them. In larger apps with shared models, a separate models/ directory
+// would make sense.
 const attemptSchema = new mongoose.Schema({
   attemptNumber: { type: Number, required: true },
   report: { type: mongoose.Schema.Types.Mixed },
@@ -30,6 +39,10 @@ const researchSessionSchema = new mongoose.Schema({
 
 const ResearchSession = mongoose.model('ResearchSession', researchSessionSchema);
 
+// Factory function instantiated once in researchRoutes.js (composition root)
+// and injected into researchService. All 7 methods are actively used by the
+// service layer: create, findById, findAll, addAttempt, updateEvidence,
+// complete, and fail.
 function createReportRepository() {
   async function create(topic) {
     const session = new ResearchSession({ topic });
@@ -82,7 +95,11 @@ function createReportRepository() {
     ).lean();
   }
 
-  return { create, findById, findAll, addAttempt, updateEvidence, complete, fail };
+  async function remove(sessionId) {
+    return ResearchSession.findByIdAndDelete(sessionId).lean();
+  }
+
+  return { create, findById, findAll, addAttempt, updateEvidence, complete, fail, remove };
 }
 
 export { createReportRepository };

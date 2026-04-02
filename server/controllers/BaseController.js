@@ -1,11 +1,13 @@
 // Shared response helpers and async error wrapper.
 // Exported as plain functions — concrete controllers import what they need.
 
-function sendSuccess(res, data) {
+function sendSuccess(res, data) { // Convenience helpers — available for future endpoints
+
   res.json({ success: true, data });
 }
 
-function sendCreated(res, data) {
+function sendCreated(res, data) { // Convenience helper — available for future endpoints
+
   res.status(201).json({ success: true, data });
 }
 

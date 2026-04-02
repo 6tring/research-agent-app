@@ -2,6 +2,12 @@
 // Phase 1: Schema validation (AJV)
 // Phase 2: Grounding validation (source URLs match actual API responses)
 // Phase 3: Consistency validation (cross-field integrity checks)
+//
+// Second stage of the Producer → Auditor → Repairer pipeline. Receives the
+// report produced by the producer and determines whether it is valid. Each
+// error is tagged with its phase and an instancePath so the repairer knows
+// exactly which field to fix and which strategy to use (deterministic vs LLM).
+// Does NOT generate reports (producer's job) or fix them (repairer's job).
 import Ajv from 'ajv';
 import addFormats from 'ajv-formats';
 import { readFileSync } from 'fs';
@@ -10,13 +16,21 @@ const schemaPath = new URL('../schemas/report.schema.json', import.meta.url).pat
 const reportSchema = JSON.parse(readFileSync(schemaPath, 'utf-8'));
 
 function createAuditorService() {
-  const ajv = new Ajv({ allErrors: true, verbose: true });
-  addFormats(ajv);
-  const validate = ajv.compile(reportSchema);
+  // AJV (Another JSON Validator) setup — the full workflow is:
+  // create instance → add format plugins → compile schema → validate many times.
+  // Compilation is expensive (parses the schema, builds internal checks), so it
+  // runs once here and the returned `validate` function is reused for every report.
+  // When validation fails, `validate.errors` contains an array of error objects,
+  // each with an instancePath (e.g. "/keyFindings/2/sourceIndex") identifying the
+  // exact field that failed, a keyword identifying which schema rule was violated,
+  // and params containing the constraint value (e.g. { limit: 500 } for maxLength).
+  const ajv = new Ajv({ allErrors: true, verbose: true }); // creates ajv validator instance
+  addFormats(ajv); // `addFormats` imports ajv formatting rules for date, URL etc.
+  const validate = ajv.compile(reportSchema); // creates reusable validation function
 
   // Phase 1: Validates the report against the JSON Schema.
   // Returns an array of error objects with instancePath for targeted repair.
-  function validateSchema(report) {
+  function validateSchema(report) { // executes reusable validation function
     const valid = validate(report);
     if (valid) return { valid: true, errors: [] };
     return {

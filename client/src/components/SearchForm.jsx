@@ -7,6 +7,7 @@ function SearchForm({ onSubmit, isLoading }) {
     e.preventDefault();
     if (topic.trim() && !isLoading) {
       onSubmit(topic.trim());
+      setTopic('');
     }
   };
 

@@ -1,4 +1,4 @@
-# Self-Healing Evidence-Backed Research Agent
+# ProofStack — Self-Healing Evidence-Backed Research Agent
 
 A research pipeline that fetches evidence from public APIs, generates structured JSON reports via LLM, and validates them through a three-phase audit with automatic self-healing repair.
 

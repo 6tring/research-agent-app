@@ -15,28 +15,29 @@ function createResearchService(
   reportRepository,
 ) {
   // Fetches evidence from both Wikipedia and arXiv in parallel.
-  async function fetchEvidence(topic) {
+  async function fetchEvidence(topic) { // file-scoped fetchEvidence()
     const [wikipedia, arxiv] = await Promise.all([
-      wikipediaRepository.fetchEvidence(topic).catch(() => []),
-      arxivRepository.fetchEvidence(topic).catch(() => []),
+      wikipediaRepository.fetchEvidence(topic).catch(() => []), // wikipediaRepository scoped fetchEvidence
+      arxivRepository.fetchEvidence(topic).catch(() => []), // arxivRepository scoped fetchEvidence
     ]);
     return { wikipedia, arxiv };
   }
 
   // Runs the full research pipeline with self-healing loop.
   // The emit callback sends SSE events to the connected client.
-  async function runPipeline(topic, emit = () => {}) {
-    const session = await reportRepository.create(topic);
+  // emit() is defined @researchController.js:21
+  async function runPipeline(topic, emit = () => {}) { // emit accepts default empty callback 
+    const session = await reportRepository.create(topic); // creates MongoDB session
     const sessionId = session._id.toString();
     emit({ type: 'session_created', data: { sessionId } });
     // Step 1: Fetch evidence.
     emit({ type: 'fetching_evidence', data: { topic } });
     console.log(`[Pipeline] Fetching evidence for "${topic}"`);
-    const evidence = await fetchEvidence(topic);
-    await reportRepository.updateEvidence(sessionId, evidence);
+    const evidence = await fetchEvidence(topic); // parallel fetch calls
+    await reportRepository.updateEvidence(sessionId, evidence); // stores fetched evidence
     const sourceCount = evidence.wikipedia.length + evidence.arxiv.length;
     console.log(`[Pipeline] Evidence fetched: ${evidence.wikipedia.length} Wikipedia, ${evidence.arxiv.length} arXiv (${sourceCount} total)`);
-    if (sourceCount === 0) {
+    if (sourceCount === 0) { // if no search results return null i.e. no results
       await reportRepository.fail(sessionId);
       throw new PipelineError(`No evidence found for topic "${topic}"`);
     }
@@ -109,13 +110,13 @@ function createResearchService(
       // If the report passes all audits, the pipeline is complete.
       if (lastAuditResult.valid) {
         console.log(`[Pipeline] Attempt ${attempt}: All validations passed — pipeline complete`);
-        const finalReport = createReport(currentReport);
+        const finalReport = createReport(currentReport); // wrap report with createReport entity factory
         await reportRepository.complete(sessionId, finalReport);
         emit({ type: 'pipeline_complete', data: { attempt, sessionId, report: finalReport } });
         return { sessionId, report: finalReport, attempts: attempt, status: 'completed' };
       }
     }
-    // All attempts exhausted — save the best report and mark as failed.
+    // If all attempts fail — save the best report and mark as failed.
     console.error(`[Pipeline] All ${MAX_ATTEMPTS} attempts exhausted — pipeline failed`);
     if (lastAuditResult?.errors.length > 0) {
       console.error(`[Pipeline] Final errors (${lastAuditResult.errors.length}):`);
@@ -150,7 +151,11 @@ function createResearchService(
     return reportRepository.findAll(limit);
   }
 
-  return { runPipeline, getSession, listSessions, fetchEvidence };
+  async function deleteSession(sessionId) {
+    return reportRepository.remove(sessionId);
+  }
+
+  return { runPipeline, getSession, listSessions, deleteSession, fetchEvidence };
 }
 
 export { createResearchService };

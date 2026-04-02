@@ -1,5 +1,13 @@
-// Producer service — builds structured prompts from evidence and calls the LLM
-// to generate a JSON research report matching the schema.
+// Producer service — builds structured prompts from fetched evidence and 
+// calls the LLM to generate a JSON research report matching the schema.
+
+// Producer service — first stage of the Producer → Auditor → Repairer pipeline.
+// Turns raw evidence into a structured JSON report via the LLM. Builds a prompt
+// with Wikipedia/arXiv evidence and the full JSON Schema, then calls Gemini.
+// Does NOT validate (auditor's job) or fix errors (repairer's job).
+// The orchestrator (researchService) decides when to call produce()
+// and what to do with the result.
+
 import { readFileSync } from 'fs';
 
 // Loads the schema once at module level for inclusion in prompts.

@@ -2,6 +2,15 @@
 // Uses AJV error paths to patch only the specific fields that failed validation,
 // rather than regenerating the entire report from scratch.
 // Falls back to full regeneration only when JSON is completely unparseable.
+
+// Third and final stage of the Producer → Auditor → Repairer pipeline.
+// Receives the report and the auditor's tagged errors, then applies fixes
+// in priority order: deterministic grounding fixes (URL replacement) and
+// consistency fixes (index clamping, type correction) run first without
+// calling the LLM. Only remaining schema errors that require creative
+// rewrites are sent to Gemini with a targeted repair prompt. This ordering
+// ensures the LLM operates on an already-cleaned report.
+
 import { readFileSync } from 'fs';
 
 // Loads the schema once at module level so it can be included in repair prompts.

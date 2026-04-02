@@ -56,4 +56,4 @@ const server = app.listen(PORT, () => {
   console.log(`API available at http://localhost:${PORT}${API_PREFIX}`);
 });
 
-export { app };
+export { app }; // export for testing

@@ -1,4 +1,4 @@
-// Route factory — composition root that wires the full dependency chain.
+// Route factory — *** composition root *** that wires the full dependency chain.
 // This is the single location where all layers are connected.
 //
 // Dependency chain: Repositories → Services → Controller → Routes
@@ -17,16 +17,19 @@ import { createResearchController } from '../controllers/researchController.js';
 
 function createResearchRoutes() {
   const router = Router();
-  // Repositories
+  // Composition root — swap any dependency in one place and it propagates through the entire chain
+  // Repositories - no dependencies, wrap external APIs or database independently 
   const wikipediaRepository = createWikipediaRepository();
   const arxivRepository = createArxivRepository();
   const geminiRepository = createGeminiRepository();
   const reportRepository = createReportRepository();
-  // Services
+  // Services - passed dependencies where applies 
   const producerService = createProducerService(geminiRepository);
   const auditorService = createAuditorService();
   const repairerService = createRepairerService(geminiRepository);
-  const researchService = createResearchService(
+  const researchService = createResearchService( 
+    // accepts all 6 dependencies – except geminiRepository because 
+    // that's passed to producer and repairer services
     producerService,
     auditorService,
     repairerService,
@@ -35,11 +38,12 @@ function createResearchRoutes() {
     reportRepository,
   );
   // Controller
-  const controller = createResearchController(researchService);
+  const controller = createResearchController(researchService); // composition root base
   // Routes
-  router.post('/', asyncHandler(controller.startResearch));
+  router.post('/', asyncHandler(controller.startResearch)); // asyncHandler() default error handler
   router.get('/sessions', asyncHandler(controller.listSessions));
   router.get('/sessions/:id', asyncHandler(controller.getSession));
+  router.delete('/sessions/:id', asyncHandler(controller.deleteSession));
   return router;
 }
 
